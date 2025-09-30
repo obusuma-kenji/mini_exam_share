@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>健康運動指導士 ミニ模試 #1（50問）</title>
+  <meta name="description" content="健康運動指導士 ミニ模試 #1（50問）— 四肢択一・120分タイマー・自動採点・分野別スコア。" />
+  <meta property="og:title" content="健康運動指導士 ミニ模試 #1（50問）" />
+  <meta property="og:description" content="四肢択一・120分タイマー・自動採点・分野別スコア。" />
+  <meta name="format-detection" content="telephone=no" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React / ReactDOM UMD & Babel for in-browser JSX compilation -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useMemo, useState } = React;
+
+    const RAW_ITEMS = [[1, '生理', '★☆☆', 'ATP-PC系が主に担う運動はどれ？', '100m全力疾走の前半', 'フルマラソン中盤', '60分のサイクリング', '30分のジョギング', 'A', 'ATP-PCは約10秒の瞬発系。'], [2, '生理', '★☆☆', '解糖系の主燃料は？', '脂肪酸', '乳酸', 'グルコース/グリコーゲン', 'ケトン体', 'C', '無酸素解糖は糖を主に用いる。'], [3, '生理', '★★☆', '有酸素系のエネルギー産生の場は？', '細胞質', 'ミトコンドリア', 'ゴルジ体', '小胞体', 'B', '酸化的リン酸化はミトコンドリアで行われる。'], [4, '生理', '★★☆', '乳酸閾値(LT)の説明として正しいのは？', '血中乳酸が常にゼロになる点', '乳酸除去＝産生の点', '乳酸産生が除去を上回り急増し始める点', '最大心拍数に一致する点', 'C', 'LTは乳酸急増の分岐点。'], [5, '生理', '★☆☆', 'VO2maxは何の指標？', '筋力', '柔軟性', '全身持久力', '敏捷性', 'C', '最大酸素摂取量＝持久力の総合指標。'], [6, '生理', '★★☆', '心拍出量Qの式は？', 'Q=SV/HR', 'Q=HR×SV', 'Q=VO2×HR', 'Q=SV−HR', 'B', '心拍数×1回拍出量。'], [7, '生理', '★★☆', 'a-vO2差が増大する状況は？', '安静臥位', '軽い散歩', '運動時の末梢酸素利用増大時', '睡眠時', 'C', '末梢で酸素抽出が増える。'], [8, '生理', '★☆☆', 'RERが1.0超を示す状況の解釈は？', '脂質酸化優位', '解糖優位・CO2増', '基礎代謝低下', '呼吸抑制', 'B', '強度上昇で解糖が優位に。'], [9, '生理', '★☆☆', 'DOMSのピークは一般にいつ？', '直後', '6時間後', '24〜72時間後', '1週間後', 'C', '遅発性筋痛は1〜3日で最大。'], [10, '生理', '★★☆', 'トレーニング初期の筋力増加の主因は？', '筋肥大', '腱肥厚', '神経適応', '骨密度上昇', 'C', '数週は神経要因が中心。'], [11, '指標', '★☆☆', 'Borg RPE 13の主観強度は？', '非常に楽', 'ややきつい', '最大', '楽', 'B', '6–20尺度で13はややきつい。'], [12, '指標', '★☆☆', '中強度のMETs範囲は？', '<3.0', '3.0–5.9', '6.0–8.9', '≥9.0', 'B', '一般に3–5.9 METs。'], [13, '指標', '★☆☆', '推定HRmaxの一般式は？', '230−年齢', '220−年齢', '200−年齢', '180−年齢', 'B', '単純式として用いられる。'], [14, '指標', '★★☆', 'Karvonen法は何を用いる？', 'HRmaxのみ', '安静時心拍のみ', 'HRR(心拍予備率)', 'VO2maxのみ', 'C', '目標心拍をHRRで算定。'], [15, '指標', '★☆☆', 'BMIの式は？', '体重/身長', '体重/身長^2', '身長/体重^2', '体重×身長', 'B', 'kgとmで算出。'], [16, '指標', '★★☆', '1METの定義は？', '安静時の酸素摂取1mL/kg/min', '約3.5 mL/kg/min', '5 kcal/kg/min', '安静時心拍数', 'B', '便宜上3.5 mL/kg/min。'], [17, '指標', '★☆☆', '診察室血圧で高血圧とされる基準は？', '130/80', '135/85', '140/90', '160/100', 'C', '一般的な診断基準。'], [18, '指標', '★★☆', 'メタボ判定の腹囲(日本) 基準は？', '男85/女90', '男90/女85', '男80/女80', '男90/女90', 'A', '日本基準は男≥85、女≥90。'], [19, '指標', '★★☆', '空腹時血糖で糖尿病型の一指標は？', '100mg/dL', '110mg/dL', '126mg/dL', '140mg/dL', 'C', '126以上（総合判断）。'], [20, '指標', '★★☆', '心拍予備率(HRR)の式は？', 'HRmax−HRrest', 'HRmax/HRrest', 'HRmax+HRrest', 'HRmax×HRrest', 'A', '最大−安静。'], [21, '処方', '★☆☆', 'FITT-VPのVは？', 'Velocity', 'Variety', 'Volume', 'Validity', 'C', '総運動量を意味。'], [22, '処方', '★☆☆', '初心者の筋力トレ頻度の推奨は？', '毎日', '週1回', '週2–3回(非連日)', '月1回', 'C', '回復を挟む。'], [23, '処方', '★★☆', '柔軟性向上の静的伸張は？', '5秒×1回', '10秒×1回', '20–30秒×2–4回', '60秒×10回', 'C', '主要ガイドの目安。'], [24, '処方', '★★☆', '高血圧者の筋トレで避けるべきは？', '呼吸を止める', '軽めの負荷', '回数を分ける', 'ストレッチ', 'A', 'バルサルバは血圧急上昇。'], [25, '処方', '★★☆', '糖尿病者の低血糖対策で適切は？', '糖質携行', '水分制限', '夜間の空腹時に高強度', 'インスリン直後に高強度', 'A', '携行とタイミング配慮が基本。'], [26, '処方', '★★★', '心疾患既往者の筋トレ留意は？', '高負荷・少回数', '低〜中強度・呼吸止め回避', '無酸素のみ', '疼痛優先でフォーム不問', 'B', '安全域重視。'], [27, '処方', '★★☆', '妊娠中の運動中止サインは？', '軽い発汗', '会話可能', '規則的子宮収縮', '心拍上昇', 'C', '危険サインは即中止・受診。'], [28, '処方', '★☆☆', '高齢者のバランス訓練の例は？', '片脚立ち', 'ベンチプレス1RM測定', '100m全力走', '長時間の正座', 'A', '安全配慮のもと実施。'], [29, '処方', '★★☆', '捻挫急性期の初期対応は？', '温熱のみ', 'RICE/POLICE', '強い牽引', '痛み無視で荷重', 'B', '保護・冷却等が原則。'], [30, '処方', '★★☆', '骨粗鬆症への運動で重要でないものは？', '荷重運動', '筋力・バランス訓練', '転倒予防', '完全な不動化', 'D', '不動化は逆効果。'], [31, '安全', '★★☆', 'PAR-Q+の目的は？', '筋力測定', '運動前スクリーニング', '食事記録', '睡眠評価', 'B', '参加前の安全確認。'], [32, '安全', '★★★', 'AED使用の基本手順で不適切は？', '安全確認→通報→CPR→AED装着', 'AEDの指示に従う', 'CPRを中断して長く会話する', 'ショック後もCPR再開', 'C', '中断は最小に。'], [33, '安全', '★★☆', '運動中に失神傾向、まず行う体位は？', '座位前屈', 'うつ伏せ', '仰臥位＋下肢挙上', '立位保持', 'C', '静脈還流を促進。'], [34, '安全', '★★☆', '高リスクで医師許可が必要な例は？', '安定した感冒', '不安定狭心症', '軽い筋肉痛', '花粉症', 'B', '重大心疾患は要許可。'], [35, '安全', '★★☆', '感染症流行期の教室対策で適切でないのは？', '換気', '距離確保', '消毒', '密集促進', 'D', '密は避ける。'], [36, '安全', '★★☆', '事故報告書に含めるべきでないのは？', '日時', '状況', '再発防止策', '主観的感想のみ', 'D', '事実と対策が重要。'], [37, '安全', '★★★', '心不全悪化の警戒サインは？', '急激な体重増加と浮腫', '食欲増進', '安静時脈拍低下', '皮膚乾燥', 'A', '体液貯留の兆候。'], [38, '安全', '★★☆', '熱中症予防で不適切は？', '十分な補水', '暑熱順化', '高温時の強度調整', '利尿目的の脱水', 'D', '脱水は危険。'], [39, '公衆衛生', '★☆☆', '一次予防は？', '発症予防', '早期発見', 'リハビリ', '緩和ケア', 'A', '生活習慣改善等。'], [40, '公衆衛生', '★☆☆', 'NNTが小さいほど示すことは？', '介入効率が高い', '無効', '害が大きい', 'コスト増', 'A', '少人数で1人の効果が得られる。'], [41, '行動変容', '★★☆', 'TTMの準備期の特徴は？', '行動開始の意思がなく情報収集中', '具体的計画あり', '6ヶ月以上継続', '再発直後', 'B', '計画段階。'], [42, '行動変容', '★★☆', 'MI面談の特徴として不適切は？', '共感的姿勢', '是認', '強圧的指示', '引き出し', 'C', '強要しない。'], [43, '行動変容', '★☆☆', 'SMARTのAは？', 'Available', 'Achievable', 'Accurate', 'Active', 'B', '達成可能。'], [44, '公衆衛生', '★★☆', 'プレゼンティーズムとは？', '欠勤のこと', '在席だが生産性低下', '過剰勤務', '離職意向', 'B', '健康影響で効率低下。'], [45, '実務', '★★☆', '職場導入での基本KPIでないのは？', '歩数', 'RPE変化', '個人の納税額', '欠勤/プレゼンティーズム', 'C', '納税額は不適切。'], [46, '実務', '★★☆', '初回面談に含まれないのは？', '既往歴', '服薬', '地域の天気予報詳細', '目標・障壁', 'C', '必須情報ではない。'], [47, '実務', '★★★', '低血糖が疑われる兆候は？', '冷汗・ふるえ', '多幸感と発汗なし', '体温上昇のみ', '皮膚乾燥のみ', 'A', '自律神経症状に注意。'], [48, '実務', '★★☆', '就業配慮提案に含まれるのは？', '業務強度調整・休憩導入', '給与即時増額', '強制残業', '私生活介入', 'A', '実務的・妥当な配慮。'], [49, '実務', '★★☆', 'プログラム記録項目として妥当でないのは？', 'RPE', '心拍', '歩数', '個人マイナンバー', 'D', '機微情報・目的外。'], [50, '実務', '★★☆', 'Teach-back法の要点は？', '専門用語で講師が反復', '利用者が自分の言葉で要点説明', '質問を遮断', '時間短縮のため説明省略', 'B', '理解確認の手法。']];
+
+    function useLocalStorage(key, initial) {
+      const [val, setVal] = useState(() => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : initial;
+        } catch {
+          return initial;
+        }
+      });
+      useEffect(() => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }, [key, val]);
+      return [val, setVal];
+    }
+
+    function toItems() {
+      return RAW_ITEMS.map(([No, Domain, Difficulty, Question, A, B, C, D, Correct, Explanation]) => ({
+        No, Domain, Difficulty, Question, options: { A, B, C, D }, Correct, Explanation
+      }));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, "0");
+      const s = (sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function App() {
+      const items = useMemo(() => toItems(), []);
+      const TOTAL = items.length;
+
+      const [secondsLeft, setSecondsLeft] = useLocalStorage("mini_exam_seconds", 120 * 60);
+      const [started, setStarted] = useLocalStorage("mini_exam_started", false);
+      const [submitted, setSubmitted] = useLocalStorage("mini_exam_submitted", false);
+
+      const [idx, setIdx] = useLocalStorage("mini_exam_idx", 0);
+      const [answers, setAnswers] = useLocalStorage("mini_exam_answers", Array(TOTAL).fill(null));
+      const [flags, setFlags] = useLocalStorage("mini_exam_flags", Array(TOTAL).fill(false));
+
+      const [filter, setFilter] = useState("all");
+
+      useEffect(() => {
+        if (!started || submitted) return;
+        const t = setInterval(() => {
+          setSecondsLeft(s => {
+            if (s <= 1) {
+              clearInterval(t);
+              handleSubmit();
+              return 0;
+            }
+            return s - 1;
+          });
+        }, 1000);
+        return () => clearInterval(t);
+      }, [started, submitted]);
+
+      useEffect(() => {
+        const onKey = (e) => {
+          if (submitted) return;
+          if (e.key === "ArrowRight") next();
+          if (e.key === "ArrowLeft") prev();
+          if (["1","2","3","4"].includes(e.key)) select(["A","B","C","D"][Number(e.key)-1]);
+          if (e.key.toLowerCase() === "m") toggleFlag(idx);
+          if (e.key.toLowerCase() === "s") handleSubmit();
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+      }, [idx, submitted, answers]);
+
+      const current = items[idx];
+
+      function select(letter) {
+        if (submitted) return;
+        const next = [...answers];
+        next[idx] = letter;
+        setAnswers(next);
+      }
+
+      function toggleFlag(i) {
+        const next = [...flags];
+        next[i] = !next[i];
+        setFlags(next);
+      }
+
+      function next() { setIdx(i => Math.min(i + 1, TOTAL - 1)); }
+      function prev() { setIdx(i => Math.max(i - 1, 0)); }
+
+      function filteredIndices() {
+        if (filter === "all") return [...Array(TOTAL).keys()];
+        if (filter === "unanswered") return answers.map((a, i) => a ? null : i).filter(v => v !== null);
+        if (filter === "flagged") return flags.map((f, i) => f ? i : null).filter(v => v !== null);
+        return [...Array(TOTAL).keys()];
+      }
+
+      function gotoIndex(i) { setIdx(i); }
+
+      function calcResult() {
+        const perDomain = {};
+        let correct = 0;
+        items.forEach((q, i) => {
+          const ok = answers[i] === q.Correct;
+          if (ok) correct++;
+          if (!perDomain[q.Domain]) perDomain[q.Domain] = { total: 0, ok: 0 };
+          perDomain[q.Domain].total++;
+          if (ok) perDomain[q.Domain].ok++;
+        });
+        return { correct, perDomain };
+      }
+
+      function handleSubmit() {
+        if (submitted) return;
+        setSubmitted(true);
+      }
+
+      function resetAll() {
+        localStorage.removeItem("mini_exam_seconds");
+        localStorage.removeItem("mini_exam_started");
+        localStorage.removeItem("mini_exam_submitted");
+        localStorage.removeItem("mini_exam_idx");
+        localStorage.removeItem("mini_exam_answers");
+        localStorage.removeItem("mini_exam_flags");
+        window.location.reload();
+      }
+
+      function exportResults() {
+        const rows = [["No","Domain","Question","Your","Correct","Result"]];
+        items.forEach((q, i) => {
+          const your = answers[i] ?? "";
+          const res = your === q.Correct ? "correct" : "wrong";
+          rows.push([q.No, q.Domain, q.Question, your, q.Correct, res]);
+        });
+        downloadCSV("mini_exam_result.csv", rows);
+      }
+
+      const { correct, perDomain } = React.useMemo(() => calcResult(), [answers, submitted]);
+
+      return (
+        <div className="min-h-screen bg-slate-50 text-slate-900 p-4">
+          <div className="max-w-5xl mx-auto">
+            <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+              <h1 className="text-2xl font-bold">健康運動指導士 ミニ模試 #1（50問）</h1>
+              <div className="flex items-center gap-2">
+                <span className={`${submitted ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'} px-3 py-1 rounded-full text-sm font-semibold`}>
+                  {submitted ? '提出済み' : (started ? `残り ${formatTime(secondsLeft)}` : '未開始')}
+                </span>
+                {!started && (
+                  <button onClick={() => { if (!started) setStarted(true); }} className="px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow hover:bg-indigo-700">開始</button>
+                )}
+                {!submitted && started && (
+                  <button onClick={handleSubmit} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white shadow hover:bg-rose-700">提出（S）</button>
+                )}
+                <button onClick={resetAll} className="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 hover:bg-slate-300">リセット</button>
+              </div>
+            </header>
+
+            <div className="bg-white rounded-2xl shadow p-3 mb-4">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <label className="text-sm">表示フィルタ:</label>
+                <select value={filter} onChange={e => setFilter(e.target.value)} className="px-2 py-1 rounded border">
+                  <option value="all">すべて</option>
+                  <option value="unanswered">未回答</option>
+                  <option value="flagged">マークのみ</option>
+                </select>
+                <div className="ml-auto text-sm text-slate-600 flex items-center gap-3">
+                  <span>未回答: {answers.filter(a=>!a).length}</span>
+                  <span>マーク: {flags.filter(f=>f).length}</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-10 sm:grid-cols-12 md:grid-cols-15 gap-1">
+                {Array.from({ length: TOTAL }, (_, i) => i).filter(i => filteredIndices().includes(i)).map(i => {
+                  const ans = answers[i];
+                  const isFlag = flags[i];
+                  const isCurrent = i === idx;
+                  return (
+                    <button key={i} onClick={() => gotoIndex(i)}
+                      className={`text-sm px-2 py-1 rounded border transition ${isCurrent ? 'border-indigo-600' : 'border-slate-200'} ${ans ? 'bg-emerald-50' : 'bg-white'} ${isFlag ? 'ring-2 ring-amber-400' : ''}`}> {i+1} </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="text-sm text-slate-600">No.{idx+1} / {TOTAL}｜{toItems()[idx].Domain}｜{toItems()[idx].Difficulty}</div>
+                <button onClick={() => toggleFlag(idx)} className={`${flags[idx] ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-300'} px-3 py-1.5 rounded-lg border`}>{flags[idx] ? '★ マーク中（M）' : '☆ マーク（M）'}</button>
+              </div>
+              <h2 className="text-lg font-semibold mb-4">{toItems()[idx].Question}</h2>
+
+              <div className="space-y-2">
+                {(["A","B","C","D"]).map(letter => (
+                  <label key={letter} className={`${answers[idx]===letter ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'} flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition`}>
+                    <input type="radio" className="mt-1" name={`q_${toItems()[idx].No}`} disabled={submitted} checked={answers[idx]===letter} onChange={()=>select(letter)} />
+                    <div>
+                      <div className="font-semibold">{letter}. {toItems()[idx].options[letter]}</div>
+                      {submitted && toItems()[idx].Correct===letter && (
+                        <div className="text-emerald-700 text-sm">正解</div>
+                      )}
+                      {submitted && answers[idx]===letter && toItems()[idx].Correct!==letter && (
+                        <div className="text-rose-700 text-sm">不正解</div>
+                      )}
+                    </div>
+                  </label>
+                ))}
+              </div>
+
+              {submitted && (
+                <div className="mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-800">
+                  <div className="font-semibold">解説</div>
+                  <div>{toItems()[idx].Explanation}</div>
+                  <div className="mt-1 text-sm">正答: {toItems()[idx].Correct}. {toItems()[idx].options[toItems()[idx].Correct]}</div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between mt-5">
+                <button onClick={() => setIdx(i => Math.max(i - 1, 0))} className="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">← 前へ</button>
+                <div className="text-sm text-slate-600">未回答: {answers.filter(a=>!a).length}</div>
+                <button onClick={() => setIdx(i => Math.min(i + 1, TOTAL - 1))} className="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">次へ →</button>
+              </div>
+            </div>
+
+            <div className="mt-4 grid md:grid-cols-2 gap-4">
+              <div className="bg-white rounded-2xl shadow p-4">
+                <h3 className="font-semibold mb-2">ステータス</h3>
+                <ul className="text-sm space-y-1">
+                  <li>回答数: {answers.filter(Boolean).length} / {TOTAL}</li>
+                  <li>未回答: {answers.filter(a=>!a).length}</li>
+                  <li>マーク: {flags.filter(Boolean).length}</li>
+                  {submitted && (
+                    <>
+                      <li className="font-semibold text-emerald-700">総得点: {(function(){ let ok=0; for (let i=0;i<TOTAL;i++){ if (answers[i]===toItems()[i].Correct) ok++; } return `${ok} / ${TOTAL}（${Math.round(ok/TOTAL*100)}%）`; })()}</li>
+                      <li>
+                        <button onClick={() => {
+                          const rows = [["No","Domain","Question","Your","Correct","Result"]];
+                          toItems().forEach((q, i) => {
+                            const your = answers[i] ?? "";
+                            const res = your === q.Correct ? "correct" : "wrong";
+                            rows.push([q.No, q.Domain, q.Question, your, q.Correct, res]);
+                          });
+                          downloadCSV("mini_exam_result.csv", rows);
+                        }} className="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">結果CSVをダウンロード</button>
+                      </li>
+                    </>
+                  )}
+                </ul>
+              </div>
+              <div className="bg-white rounded-2xl shadow p-4">
+                <h3 className="font-semibold mb-2">分野別スコア</h3>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  {(() => {
+                    const perDomain = {};
+                    toItems().forEach((q, i) => {
+                      const ok = answers[i] === q.Correct;
+                      if (!perDomain[q.Domain]) perDomain[q.Domain] = { total: 0, ok: 0 };
+                      perDomain[q.Domain].total++;
+                      if (ok) perDomain[q.Domain].ok++;
+                    });
+                    return Object.entries(perDomain).map(([dom, v]) => (
+                      <div key={dom} className="p-2 rounded-lg border border-slate-200">
+                        <div className="font-semibold">{dom}</div>
+                        <div>{v.ok} / {v.total}（{Math.round(v.ok/v.total*100)}%）</div>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              </div>
+            </div>
+
+            <details className="mt-4 bg-white rounded-2xl shadow p-4">
+              <summary className="font-semibold cursor-pointer">使い方 / ショートカット</summary>
+              <ul className="list-disc list-inside text-sm mt-2 space-y-1">
+                <li>開始を押すと120分カウントダウンが始まります（途中停止なし）。</li>
+                <li>←/→ で前後の問題へ移動、1〜4で選択、Mでマーク、Sで提出。</li>
+                <li>フィルタで「未回答」「マーク」を絞り込めます。</li>
+                <li>提出後は各問の解説と正誤を表示、分野別スコアが出ます。</li>
+                <li>ブラウザに自動保存（localStorage）。リセットで初期化。</li>
+              </ul>
+            </details>
+
+            <footer className="text-xs text-slate-500 mt-6 mb-8">© Mini Exam #1 for 健康運動指導士 – 学習用途のみ</footer>
+          </div>
+        </div>
+      );
+    }
+
+    const RAW = [];
+    // Inject RAW_ITEMS
+  </script>
+
+  <script type="text/babel">
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>
